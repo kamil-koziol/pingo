@@ -42,6 +42,17 @@ func (t *TelegramConfig) Build() (alerting.Alerter, error) {
 	}, nil
 }
 
+type AppriseConfig struct {
+	Name      string
+	ServerURL string
+	Key       string
+	URLs      []string
+}
+
+func (a *AppriseConfig) Build() (alerting.Alerter, error) {
+	return alerting.NewAppriseAlerter(a.ServerURL, a.Key, a.URLs)
+}
+
 func Parse(r io.Reader) (*Config, error) {
 	var raw rawConfig
 	if err := yaml.NewDecoder(r).Decode(&raw); err != nil {
@@ -92,6 +103,23 @@ func Parse(r io.Reader) (*Config, error) {
 				Name:     a.Name,
 				BotToken: cfg.BotToken,
 				ChatID:   cfg.ChatID,
+			})
+		case "apprise":
+			var cfg struct {
+				ServerURL string   `yaml:"server_url"`
+				Key       string   `yaml:"key"`
+				URLs      []string `yaml:"urls"`
+			}
+
+			if err := a.Config.Decode(&cfg); err != nil {
+				return nil, err
+			}
+
+			config.Alerts = append(config.Alerts, &AppriseConfig{
+				Name:      a.Name,
+				ServerURL: cfg.ServerURL,
+				Key:       cfg.Key,
+				URLs:      cfg.URLs,
 			})
 		default:
 			return nil, fmt.Errorf("unsupported type: %s", a.Type)

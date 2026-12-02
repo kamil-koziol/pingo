@@ -64,6 +64,22 @@ checks:
 
 The application supports multiple alerting backends.
 
+#### Apprise
+
+To send alerts via an [Apprise API](https://github.com/caronc/apprise-api) server, specify your server URL and configuration key or urls.
+
+```yaml
+alerts:
+  - name: "Your Apprise Server"
+    type: "apprise"
+    config:
+      server_url: "http://localhost:8000"
+      # set exactly one of the following:
+      key: "pingo"                          # saved Apprise configuration key
+      # urls:                               # or: stateless Apprise URLs
+      #   - "ntfy://ntfy:80/test-topic"
+```
+
 #### Telegram
 
 To enable Telegram notifications, provide your bot token and chat ID.
