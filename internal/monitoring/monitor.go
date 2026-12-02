@@ -87,9 +87,9 @@ func (m *Monitor) Ping(ctx context.Context) error {
 	cid := newCID()
 
 	logger := contextx.Logger(ctx)
-	logger = logger.With("cid", cid)
+	logger = logger.With("cid", cid, "service", m.service.Name)
 
-	logger.DebugContext(ctx, "checking", "url", m.service.Url, "service", m.service.Name)
+	logger.DebugContext(ctx, "checking", "url", m.service.Url)
 
 	start := time.Now()
 	resp, err := m.Call(ctx)
